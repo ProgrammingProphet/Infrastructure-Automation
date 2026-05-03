@@ -1,0 +1,51 @@
+🔐 Secrets Manager for DB passwords (no hardcoding)
+🌐 Full 3-tier architecture (ALB + ASG + RDS)
+🔁 CI/CD pipeline (GitHub Actions)
+🧱 Production-grade VPC (NAT, IGW, private subnets)
+
+"Usefull command - help to resolve plugin issues"
+export GODEBUG=asyncpreemptoff=1
+
+terraform init -upgrade
+
+# "Create key pair"
+
+aws ec2 create-key-pair \
+  --region ap-south-1 \
+  --key-name shopshere-key \
+  --query 'KeyMaterial' \
+  --output text > shopshere-key.pem
+
+# "Taint ec2 instance"
+
+terraform taint module.ec2.aws_instance.this
+terraform apply
+
+# "Destroy ec2 instance"
+
+terraform destroy -target=module.ec2
+terraform apply
+
+👉 Step 6: Auto Scaling Group (multiple EC2 behind ALB)
+👉 Step 7: HTTPS + Domain
+
+terraform taint module.ec2.aws_instance.this
+terraform apply
+
+terraform taint module.alb.aws_lb.this
+terraform apply
+
+
+terraform destroy -target=module.<module_name>
+
+terraform force-unlock 10912a00-add2-afe7-fea9-00dc801c6f46
+
+👉 This safely removes the lock.
+
+# "Check running terraform process"
+ps aux | grep terraform
+
+# "Kill terraform process"
+kill -9 <PID>
+
+terraform apply -auto-approve
